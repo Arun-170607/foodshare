@@ -7,6 +7,10 @@ function registerUser(event) {
     let phone = document.getElementById("phone").value.trim();
     let password = document.getElementById("password").value;
 
+    // Admin credentials
+    const adminEmail = "admin@foodshare.com";
+    const adminPassword = "Admin@12345";
+
     if (name === "" || email === "" || phone === "" || password === "") {
         showToast("Please fill all the details.");
         return;
@@ -32,6 +36,18 @@ function registerUser(event) {
         return;
     }
 
+    // Prevent admin credentials in user registration
+    if (email === adminEmail && password === adminPassword) {
+        showToast("Admin credentials cannot be used for user registration.");
+        return;
+    }
+
+    // Prevent admin email registration with another password
+    if (email === adminEmail) {
+        showToast("This email is reserved for Admin.");
+        return;
+    }
+
     let users = JSON.parse(localStorage.getItem("users") || "[]");
 
     let existingUser = users.find(user => user.email === email);
@@ -45,7 +61,8 @@ function registerUser(event) {
         name: name,
         email: email,
         phone: phone,
-        password: password
+        password: password,
+        role: "user"
     };
 
     users.push(newUser);

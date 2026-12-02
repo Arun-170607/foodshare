@@ -16,12 +16,24 @@ function loginUser(event) {
 
     let role = selectedRole.value;
 
+    const adminEmail = "admin@foodshare.com";
+    const adminPassword = "admin12345";
+
     // USER LOGIN
     if (role === "user") {
+
+        // Block Admin credentials
+        if (email === adminEmail || password === adminPassword) {
+            showToast("Admin credentials cannot be used for User Login!");
+            return;
+        }
+
         let users = JSON.parse(localStorage.getItem("users") || "[]");
 
         let user = users.find(
-            u => u.email.toLowerCase() === email && u.password === password
+            u => u.email.toLowerCase() === email &&
+                 u.password === password &&
+                 u.role === "user"
         );
 
         if (user) {
@@ -51,8 +63,6 @@ function loginUser(event) {
 
     // ADMIN LOGIN
     else if (role === "admin") {
-        const adminEmail = "admin@foodshare.com";
-        const adminPassword = "admin12345";
 
         if (email !== adminEmail || password !== adminPassword) {
             showToast("Invalid admin email or password! ❌");
