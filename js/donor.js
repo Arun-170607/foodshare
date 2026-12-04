@@ -1,3 +1,4 @@
+
 document.addEventListener("DOMContentLoaded", function () {
 
     const donorForm = document.getElementById("donorForm");
@@ -25,22 +26,19 @@ document.addEventListener("DOMContentLoaded", function () {
 
         setTimeout(function () {
 
-            const address =
-                name + ", Anna Nagar, Madurai, Tamil Nadu";
+            const address = name + ", Anna Nagar, Madurai, Tamil Nadu";
 
             pickupLocation.value = address;
 
             verifyStatus.innerText =
                 "✓ Business verified - Tamil Nadu location found.";
 
-            verifyStatus.className =
-                "verify-status success";
+            verifyStatus.className = "verify-status success";
 
             locationStatus.innerText =
                 "✓ Pickup location added automatically.";
 
-            locationStatus.className =
-                "location-status success";
+            locationStatus.className = "location-status success";
 
         }, 800);
 
@@ -53,36 +51,26 @@ document.addEventListener("DOMContentLoaded", function () {
             locationStatus.innerText =
                 "Location is not supported by this browser.";
 
-            locationStatus.className =
-                "location-status error";
-
+            locationStatus.className = "location-status error";
             return;
         }
 
-        locationStatus.innerText =
-            "Getting your live location...";
-
-        locationStatus.className =
-            "location-status";
+        locationStatus.innerText = "Getting your live location...";
+        locationStatus.className = "location-status";
 
         navigator.geolocation.getCurrentPosition(
 
             function (position) {
 
-                const latitude =
-                    position.coords.latitude;
+                const latitude = position.coords.latitude;
+                const longitude = position.coords.longitude;
 
-                const longitude =
-                    position.coords.longitude;
-
-                pickupLocation.value =
-                    "Current location - Tamil Nadu";
+                pickupLocation.value = "Current location - Tamil Nadu";
 
                 locationStatus.innerText =
                     "✓ Live location captured successfully.";
 
-                locationStatus.className =
-                    "location-status success";
+                locationStatus.className = "location-status success";
 
                 console.log("Latitude:", latitude);
                 console.log("Longitude:", longitude);
@@ -94,8 +82,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 locationStatus.innerText =
                     "Please allow location access.";
 
-                locationStatus.className =
-                    "location-status error";
+                locationStatus.className = "location-status error";
 
             }
 
@@ -103,15 +90,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
-    liveLocationBtn.addEventListener(
-        "click",
-        getLiveLocation
-    );
-
-    liveLocationTextBtn.addEventListener(
-        "click",
-        getLiveLocation
-    );
+    liveLocationBtn.addEventListener("click", getLiveLocation);
+    liveLocationTextBtn.addEventListener("click", getLiveLocation);
 
     donorType.addEventListener("change", function () {
 
@@ -119,208 +99,146 @@ document.addEventListener("DOMContentLoaded", function () {
             donorType.value === "Hotel" ||
             donorType.value === "Restaurant"
         ) {
-            businessName.placeholder =
-                "Enter hotel / restaurant name";
-        }
-
-        else {
-            businessName.placeholder =
-                "Enter business name";
+            businessName.placeholder = "Enter hotel / restaurant name";
+        } else {
+            businessName.placeholder = "Enter business name";
         }
 
     });
 
-    donorForm.addEventListener(
-        "submit",
-        function (event) {
+    donorForm.addEventListener("submit", function (event) {
 
-            event.preventDefault();
+        event.preventDefault();
 
-            const inputs =
-                donorForm.querySelectorAll("input");
+        const inputs = donorForm.querySelectorAll("input");
+        const selects = donorForm.querySelectorAll("select");
+        const textareas = donorForm.querySelectorAll("textarea");
 
-            const selects =
-                donorForm.querySelectorAll("select");
+        // Correct input indexes
+        const contactPerson = inputs[1]?.value.trim() || "";
+        const contactNumber = inputs[2]?.value.trim() || "";
+        const foodName = inputs[3]?.value.trim() || "";
+        const quantity = inputs[4]?.value.trim() || "";
+        const serves = inputs[5]?.value.trim() || "";
 
-            const textareas =
-                donorForm.querySelectorAll("textarea");
+        // Food type radio buttons are inputs[6] and inputs[7]
+        const foodType = document.querySelector(
+            'input[name="foodType"]:checked'
+        )?.value || "";
 
-            const contactPerson =
-                inputs[1]?.value.trim() || "";
+        // Correct date and time indexes
+        const preparedDate = inputs[8]?.value || "";
+        const availableUntil = inputs[9]?.value || "";
+        const pickupDate = inputs[10]?.value || "";
+        const pickupTime = inputs[11]?.value || "";
 
-            const contactNumber =
-                inputs[2]?.value.trim() || "";
+        const foodCategory = selects[1]?.value || "";
+        const foodCondition = selects[2]?.value || "";
 
-            const foodName =
-                inputs[3]?.value.trim() || "";
+        const instructions = textareas[1]?.value.trim() || "";
 
-            const quantity =
-                inputs[4]?.value.trim() || "";
-
-            const serves =
-                inputs[5]?.value.trim() || "";
-
-            const foodType =
-                document.querySelector(
-                    'input[name="foodType"]:checked'
-                )?.value || "";
-
-            const preparedDate =
-                inputs[6]?.value || "";
-
-            const availableUntil =
-                inputs[7]?.value || "";
-
-            const pickupDate =
-                inputs[8]?.value || "";
-
-            const pickupTime =
-                inputs[9]?.value || "";
-
-            const foodCategory =
-                selects[1]?.value || "";
-
-            const foodCondition =
-                selects[2]?.value || "";
-
-            const instructions =
-                textareas[1]?.value.trim() || "";
-
-            const donation = {
-
-                id: Date.now(),
-
-                donorType:
-                    donorType.value,
-
-                organizationName:
-                    businessName.value.trim(),
-
-                contactPerson:
-                    contactPerson,
-
-                contact:
-                    contactNumber,
-
-                foodName:
-                    foodName,
-
-                foodType:
-                    foodType,
-
-                foodCategory:
-                    foodCategory,
-
-                foodCondition:
-                    foodCondition,
-
-                quantity:
-                    quantity,
-
-                serves:
-                    serves,
-
-                preparedDate:
-                    preparedDate,
-
-                bestBefore:
-                    availableUntil,
-
-                location:
-                    pickupLocation.value.trim(),
-
-                pickupDate:
-                    pickupDate,
-
-                pickupTime:
-                    pickupTime,
-
-                description:
-                    instructions,
-
-                status:
-                    "Pending",
-
-                date:
-                    new Date().toLocaleDateString("en-GB")
-
-            };
-
-            const donations =
-                JSON.parse(
-                    localStorage.getItem("foodDonations")
-                ) || [];
-
-            donations.push(donation);
-
-            localStorage.setItem(
-                "foodDonations",
-                JSON.stringify(donations)
-            );
-
-           showToast("Food donation submitted successfully! 🎉");
-
-                setTimeout(() => {
-               window.location.href = "index.html";
-            }, 1500);
-
-            donorForm.reset();
-
-            pickupLocation.value = "";
-            verifyStatus.innerText = "";
-            locationStatus.innerText = "";
-
+        if (!foodType) {
+            showToast("Please select Veg or Non-Veg.", "error");
+            return;
         }
-    );
+
+        if (!availableUntil) {
+            showToast("Please select Best Before date and time.", "error");
+            return;
+        }
+
+        const donation = {
+
+            id: Date.now(),
+
+            donorType: donorType.value,
+            organizationName: businessName.value.trim(),
+
+            contactPerson: contactPerson,
+            contact: contactNumber,
+
+            foodName: foodName,
+            foodType: foodType,
+            foodCategory: foodCategory,
+            foodCondition: foodCondition,
+
+            quantity: quantity,
+            serves: serves,
+
+            preparedDate: preparedDate,
+
+            // Actual Food Available Until date and time
+            bestBefore: availableUntil,
+
+            location: pickupLocation.value.trim(),
+
+            pickupDate: pickupDate,
+            pickupTime: pickupTime,
+
+            description: instructions,
+
+            status: "Pending",
+
+            date: new Date().toLocaleDateString("en-GB")
+
+        };
+
+        const donations = JSON.parse(
+            localStorage.getItem("foodDonations") || "[]"
+        );
+
+        donations.push(donation);
+
+        localStorage.setItem(
+            "foodDonations",
+            JSON.stringify(donations)
+        );
+
+        showToast("Food donation submitted successfully! 🎉");
+
+        donorForm.reset();
+
+        pickupLocation.value = "";
+        verifyStatus.innerText = "";
+        locationStatus.innerText = "";
+
+        setTimeout(function () {
+            window.location.href = "index.html";
+        }, 1500);
+
+    });
 
 });
 
 function showToast(message, type = "success") {
 
-    const toast =
-        document.getElementById("toast");
-
-    const toastMessage =
-        document.getElementById("toastMessage");
-
-    const toastIcon =
-        document.getElementById("toastIcon");
+    const toast = document.getElementById("toast");
+    const toastMessage = document.getElementById("toastMessage");
+    const toastIcon = document.getElementById("toastIcon");
 
     toastMessage.innerText = message;
 
     if (type === "success") {
 
         toast.style.background = "#198754";
+        toastIcon.className = "bi bi-check-circle-fill";
 
-        toastIcon.className =
-            "bi bi-check-circle-fill";
-
-    }
-
-    else if (type === "error") {
+    } else if (type === "error") {
 
         toast.style.background = "#dc3545";
+        toastIcon.className = "bi bi-x-circle-fill";
 
-        toastIcon.className =
-            "bi bi-x-circle-fill";
-
-    }
-
-    else if (type === "warning") {
+    } else if (type === "warning") {
 
         toast.style.background = "#e08b00";
-
-        toastIcon.className =
-            "bi bi-exclamation-circle-fill";
+        toastIcon.className = "bi bi-exclamation-circle-fill";
 
     }
 
     toast.classList.add("show");
 
     setTimeout(function () {
-
         toast.classList.remove("show");
-
     }, 3000);
 
 }

@@ -1,48 +1,147 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FoodShare - Available Food</title>
+    <title>FoodShare - NGO / Receiver</title>
     <link rel="stylesheet" href="css/receiver.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
-
 <body>
 
-    <header class="topbar">
-        <div class="logo-section">
-            <img src="Images/Food_share logo2.png" alt="FoodShare">
-            <h2>FoodShare</h2>
+<header class="topbar">
+    <h2><i class="bi bi-heart-fill"></i> FoodShare</h2>
+
+    <div class="topbar-actions">
+
+        <button onclick="window.location.href='index.html'">Home</button>
+
+        <div class="notification-wrapper" id="notificationWrapper" style="display:none">
+
+            <button type="button" id="notificationBtn" class="notification-btn">
+                <i class="bi bi-bell-fill"></i>
+                <span id="notificationCount" class="notification-count" style="display:none">0</span>
+            </button>
+
+            <div id="notificationPanel" class="notification-panel" style="display:none">
+                <div class="notification-header">
+                    <h3>Notifications</h3>
+                    <button type="button" id="markAllReadBtn">Mark all as read</button>
+                </div>
+
+                <div id="notificationList">
+                    <p class="no-notifications">No notifications yet.</p>
+                </div>
+            </div>
+
         </div>
 
-        <button type="button" id="homeBtn">
-            <i class="bi bi-house"></i> Home
-        </button>
-    </header>
+        <button id="receiverLogoutBtn" style="display:none">Logout</button>
 
-    <main class="receiver-container">
+    </div>
+</header>
 
-        <section class="page-header">
-            <h1>Available Food</h1>
-            <p>Find approved surplus food available for your organization.</p>
+<main>
+
+    <section id="receiverAuth" class="auth-container">
+
+        <div class="auth-heading">
+            <i class="bi bi-people-fill"></i>
+            <h1>NGO / Receiver Portal</h1>
+            <p>Access surplus food for your organization.</p>
+        </div>
+
+        <div class="auth-tabs">
+            <button type="button" id="showReceiverLogin" class="active">Login</button>
+            <button type="button" id="showReceiverRegister">Register</button>
+        </div>
+
+        <form id="receiverLoginForm">
+            <h2>Receiver Login</h2>
+
+            <label>Email</label>
+            <input type="email" id="receiverLoginEmail" placeholder="Enter your email" required>
+
+            <label>Password</label>
+            <input type="password" id="receiverLoginPassword" placeholder="Enter your password" required>
+
+            <button type="submit" class="submit-btn">Login</button>
+
+            <p>New NGO? <button type="button" id="goToReceiverRegister" class="text-btn">Register here</button></p>
+        </form>
+
+        <form id="receiverRegisterForm" style="display:none">
+            <h2>NGO / Receiver Registration</h2>
+
+            <label>Organization Name</label>
+            <input type="text" id="receiverName" placeholder="Enter organization name" minlength="3" maxlength="60" required>
+
+            <label>Email</label>
+            <input type="email" id="receiverEmail" placeholder="Enter organization email" required>
+
+            <label>Phone Number</label>
+            <input type="tel" id="receiverPhone" placeholder="10 digit phone number" pattern="[6-9][0-9]{9}" maxlength="10" required>
+
+            <label>Password</label>
+            <input type="password" id="receiverPassword" placeholder="Minimum 8 characters" minlength="8" required>
+
+            <label>Confirm Password</label>
+            <input type="password" id="receiverConfirmPassword" placeholder="Confirm password" minlength="8" required>
+
+            <button type="submit" class="submit-btn">Register</button>
+
+            <p>Already registered? <button type="button" id="goToReceiverLogin" class="text-btn">Login here</button></p>
+        </form>
+
+        <div class="security-note">
+            <i class="bi bi-shield-lock-fill"></i>
+            Separate NGO accounts only. User and Admin credentials are not accepted.
+        </div>
+
+    </section>
+
+    <section id="receiverDashboard" style="display:none">
+
+        <div class="dashboard-heading">
+            <h1>Available Food Donations</h1>
+            <p>Welcome, <strong id="receiverWelcomeName"></strong></p>
+        </div>
+
+        <div id="foodList" class="food-grid"></div>
+
+        <div id="emptyMessage" class="empty-message" style="display:none">
+            <i class="bi bi-box-seam"></i>
+            <h2>No Approved Donations Available</h2>
+            <p>Please check again later.</p>
+        </div>
+
+        <section class="my-requests-section">
+
+            <div class="requests-heading">
+                <h1><i class="bi bi-clipboard-check"></i> My Food Requests</h1>
+                <p>Track the status of your food requests.</p>
+            </div>
+
+            <div id="myRequestsList" class="requests-grid"></div>
+
+            <div id="myRequestsEmpty" class="empty-message" style="display:none">
+                <i class="bi bi-inbox"></i>
+                <h2>No Food Requests Yet</h2>
+                <p>Your submitted food requests will appear here.</p>
+            </div>
+
         </section>
 
-        <section id="foodList" class="food-grid"></section>
+    </section>
 
-        <div id="emptyMessage" class="empty-message">
-            <i class="bi bi-box-seam"></i>
-            <h3>No Food Available</h3>
-            <p>Currently there are no approved food donations available.</p>
-        </div>
+</main>
 
-    </main>
+<div id="toast" class="toast">
+    <span id="toastMessage"></span>
+</div>
 
-    <div id="toast" class="toast">
-        <span id="toastMessage"></span>
-    </div>
-
-    <script src="js/receiver.js"></script>
+<script src="js/receiver.js"></script>
 
 </body>
 </html>
