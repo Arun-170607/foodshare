@@ -455,6 +455,68 @@ document.addEventListener("DOMContentLoaded", () => {
         loadMyRequests();
     }
 
+    function renderDeliveryTracker(request) {
+        if (!request || String(request.status || "").toLowerCase() !== "approved") {
+            return "";
+        }
+        const steps = ["Request Approved", "Food Packed", "Out for Delivery", "Delivered"];
+        const currentStep = Math.max(1, Math.min(4, Number(request.deliveryStep || 1)));
+        const times = request.stepTimes || {};
+        const otpBox = currentStep === 3 ? `
+            <div class="otp-confirm-box" style="margin-top:8px;padding-top:8px;border-top:1px solid #cbd5e1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                <input type="text" maxlength="4" placeholder="Enter 4-digit OTP" class="delivery-otp-input" style="padding:6px 10px;border:1px solid #94a3b8;border-radius:6px;font-size:12px;width:130px;">
+                <button type="button" class="confirm-delivery-btn" data-req-id="${escapeHTML(request.id)}" style="padding:6px 12px;border:none;border-radius:6px;background:#168A5B;color:#fff;font-size:12px;font-weight:600;cursor:pointer;">
+                    Confirm Delivery
+                </button>
+            </div>` : "";
+        return `
+            <div style="margin-top:10px;padding:10px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;">
+                <div style="font-size:12px;font-weight:700;color:#14532D;margin-bottom:6px;">
+                    Delivery Tracking (${currentStep}/4: ${escapeHTML(steps[currentStep - 1])})
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:11px;text-align:center;">
+                    ${steps.map((label, idx) => {
+                        const stepNum = idx + 1;
+                        const done = stepNum <= currentStep;
+                        const bg = done ? "#168A5B" : "#e2e8f0";
+                        const fg = done ? "#ffffff" : "#64748b";
+                        const t = times[stepNum] ? `<div style="font-size:10px;opacity:0.9;">${escapeHTML(times[stepNum])}</div>` : "";
+                        return `<div style="padding:5px 4px;border-radius:6px;background:${bg};color:${fg};font-weight:600;">${stepNum}. ${escapeHTML(label)}${t}</div>`;
+                    }).join("")}
+                </div>
+                ${otpBox}
+            </div>
+        `;
+    }
+
+    function bindOtpConfirm(container) {
+        if (!container) return;
+        container.querySelectorAll(".confirm-delivery-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const reqId = btn.dataset.reqId;
+                const box = btn.closest(".otp-confirm-box");
+                const entered = (box && box.querySelector(".delivery-otp-input")?.value || "").trim();
+                const requests = getRequests();
+                const idx = requests.findIndex((r) => String(r.id) === String(reqId));
+                if (idx === -1) return;
+                const expected = String(requests[idx].deliveryOtp || "").trim();
+                if (!entered || (expected && entered !== expected)) {
+                    showToast("Invalid Delivery OTP! Please check with delivery person.");
+                    return;
+                }
+                const nowTime = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+                requests[idx].deliveryStep = 4;
+                requests[idx].deliveredAt = nowTime;
+                requests[idx].stepTimes = requests[idx].stepTimes || {};
+                requests[idx].stepTimes[4] = nowTime;
+                saveData("foodRequests", requests);
+                showToast("Delivery confirmed! Thank you.");
+                loadFood();
+                loadMyRequests();
+            });
+        });
+    }
+
     function loadFood() {
 
         const donations = getDonations();
@@ -491,11 +553,23 @@ document.addEventListener("DOMContentLoaded", () => {
             const location = donation.location || donation.address || "Not specified";
             const bestBefore = donation.bestBefore || donation.expiryDate || donation.expiry || "Not specified";
 
-            const alreadyRequested = requests.some(request =>
+            const existingRequest = requests.find(request =>
                 String(request.receiverEmail || "").trim().toLowerCase() ===
                 String(receiver.email || "").trim().toLowerCase() &&
                 String(request.donationId) === String(donation.originalIndex)
             );
+
+            const reqStatus = existingRequest ? String(existingRequest.status || "Pending") : "";
+            const reqStatusLower = reqStatus.toLowerCase();
+            const statusBg =
+                reqStatusLower === "approved" ? "#d1e7dd" :
+                reqStatusLower === "rejected" ? "#f8d7da" : "#fff3cd";
+            const statusColor =
+                reqStatusLower === "approved" ? "#0f5132" :
+                reqStatusLower === "rejected" ? "#842029" : "#664d03";
+            const statusIcon =
+                reqStatusLower === "approved" ? "bi-check-circle-fill" :
+                reqStatusLower === "rejected" ? "bi-x-circle-fill" : "bi-hourglass-split";
 
             const card = document.createElement("div");
 
@@ -508,16 +582,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 <p><strong>Donor:</strong> ${escapeHTML(donor)}</p>
 
-                <p><strong>Location:</strong> ${escapeHTML(location)}</p>
+                <p><strong>Location:</strong> ${escapeHTML(location)} ${location !== "Not specified" ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}" target="_blank" rel="noopener" style="color:#168A5B;font-weight:600;text-decoration:underline;margin-left:4px;">View on Map ↗</a>` : ""}</p>
 
                 <p><strong>Best Before:</strong> ${escapeHTML(bestBefore)}</p>
 
                 ${
-                    alreadyRequested
-                    ? `<div class="request-already-sent">
-                        <i class="bi bi-check-circle-fill"></i>
-                        Request Sent
-                       </div>`
+                    existingRequest
+                    ? `<div class="request-already-sent" style="background:${statusBg};color:${statusColor};padding:10px 12px;border-radius:8px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;">
+                        <i class="bi ${statusIcon}"></i>
+                        Status: ${escapeHTML(reqStatus)}
+                       </div>
+                       ${renderDeliveryTracker(existingRequest)}`
                     : `<button type="button" class="request-food-btn">
                         Request Food
                        </button>`
@@ -534,6 +609,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             foodList.appendChild(card);
         });
+        bindOtpConfirm(foodList);
     }
 
     function requestFood(donationIndex) {
@@ -571,6 +647,8 @@ document.addEventListener("DOMContentLoaded", () => {
             id: Date.now(),
             donationId: donationIndex,
             foodName: donation.foodName || donation.food || donation.name || "Food",
+            foodType: donation.foodType || "-",
+            location: donation.location || donation.address || "-",
             quantity: donation.quantity || "Not specified",
             receiverName: receiver.name,
             receiverEmail: receiver.email,
@@ -578,6 +656,7 @@ document.addEventListener("DOMContentLoaded", () => {
             requesterName: receiver.name,
             requesterEmail: receiver.email,
             status: "Pending",
+            date: new Date().toLocaleDateString("en-GB"),
             requestDate: new Date().toISOString()
         };
 
@@ -656,11 +735,43 @@ document.addEventListener("DOMContentLoaded", () => {
                     <strong>Request Date:</strong>
                     ${escapeHTML(date)}
                 </p>
+                ${renderDeliveryTracker(request)}
             `;
 
             list.appendChild(card);
         });
+        bindOtpConfirm(list);
     }
+
+    // Auto-advance Flipkart-style delivery steps (Approved -> Packed -> Out for Delivery)
+    setInterval(() => {
+        const requests = getRequests();
+        const now = Date.now();
+        const nowTime = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+        let changed = false;
+        requests.forEach((r) => {
+            if (String(r.status || "").toLowerCase() !== "approved" || !r.approvedAt) return;
+            const elapsed = now - Number(r.approvedAt);
+            r.stepTimes = r.stepTimes || { 1: nowTime };
+            if (Number(r.deliveryStep || 1) < 2 && elapsed >= 5000) {
+                r.deliveryStep = 2;
+                r.stepTimes[2] = r.stepTimes[2] || nowTime;
+                changed = true;
+            }
+            if (Number(r.deliveryStep || 1) < 3 && elapsed >= 10000) {
+                r.deliveryStep = 3;
+                r.stepTimes[3] = r.stepTimes[3] || nowTime;
+                changed = true;
+            }
+        });
+        if (changed) {
+            saveData("foodRequests", requests);
+            if (isReceiverSessionValid()) {
+                loadFood();
+                loadMyRequests();
+            }
+        }
+    }, 3000);
 
     $("receiverLogoutBtn").addEventListener("click", () => {
 

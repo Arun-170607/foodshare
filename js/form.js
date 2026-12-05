@@ -77,7 +77,16 @@ function showToast(message) {
     const toastMessage = document.getElementById("toastMessage");
 
     if (!toast || !toastMessage) {
-        alert(message);
+        let fallback = document.getElementById("fallbackToast");
+        if (!fallback) {
+            fallback = document.createElement("div");
+            fallback.id = "fallbackToast";
+            fallback.style.cssText = "position:fixed;bottom:24px;right:24px;z-index:9999;background:#168A5B;color:#fff;padding:12px 18px;border-radius:10px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,0.2);";
+            document.body.appendChild(fallback);
+        }
+        fallback.innerText = message;
+        fallback.style.display = "block";
+        setTimeout(() => { fallback.style.display = "none"; }, 3000);
         return;
     }
 
